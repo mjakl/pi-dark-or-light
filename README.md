@@ -72,6 +72,8 @@ Example with custom themes:
 
 If you do not configure a mapping, the extension uses pi's built-in `dark` and `light` themes.
 
+For details on pi themes themselves, including built-in and custom theme setup, see pi's own [themes documentation](https://github.com/badlogic/pi-mono/blob/main/packages/coding-agent/docs/themes.md).
+
 ## Configuration
 
 The extension reads settings from the same places pi normally uses:
@@ -312,6 +314,12 @@ If you want pi to follow your environment automatically:
 2. Let the extension choose the current mode from OS/terminal signals
 
 If you want a fixed theme instead, disable or remove this extension.
+
+## Acknowledgements
+
+This extension was influenced by pi's own macOS theme example:
+
+- [`mac-system-theme.ts`](https://github.com/badlogic/pi-mono/blob/main/packages/coding-agent/examples/extensions/mac-system-theme.ts)
 
 ## License
 
