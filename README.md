@@ -23,19 +23,25 @@ If pi or another workflow writes a top-level `theme` into `settings.json`, this 
 
 ## Installation
 
-### Option 1: Install via git
+### Option 1: Install from npm (recommended)
+
+```bash
+pi install npm:@mjakl/pi-dark-or-light
+```
+
+### Option 2: Install via git
 
 ```bash
 pi install git:github.com/mjakl/pi-dark-or-light
 ```
 
-### Option 2: Install from a local checkout
+### Option 3: Install from a local checkout
 
 ```bash
 pi install /path/to/pi-dark-or-light
 ```
 
-### Option 3: Development or one-off testing
+### Option 4: Development or one-off testing
 
 ```bash
 pi -e /path/to/pi-dark-or-light/src/index.ts
