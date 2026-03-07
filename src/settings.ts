@@ -62,11 +62,6 @@ export function loadSettings(cwd: string): LoadedSettings {
   );
 
   return {
-    theme: typeof merged.theme === "string" && merged.theme.trim() ? merged.theme.trim() : undefined,
     darkOrLight,
   };
-}
-
-export function hasExplicitTheme(cwd: string): boolean {
-  return Boolean(loadSettings(cwd).theme);
 }

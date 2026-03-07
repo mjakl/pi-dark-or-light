@@ -9,9 +9,7 @@ const POLL_INTERVAL_MS = 5000;
 export default function (pi: ExtensionAPI) {
   let intervalId: ReturnType<typeof setInterval> | null = null;
   let isChecking = false;
-  const state: ExtensionState = {
-    disabledByExplicitTheme: false,
-  };
+  const state: ExtensionState = {};
 
   async function evaluateAndApply(ctx: ExtensionContext): Promise<void> {
     if (!ctx.hasUI || isChecking) return;
@@ -20,13 +18,6 @@ export default function (pi: ExtensionAPI) {
 
     try {
       const settings = loadSettings(ctx.cwd);
-      if (settings.theme) {
-        state.disabledByExplicitTheme = true;
-        state.lastAppliedTheme = undefined;
-        return;
-      }
-
-      state.disabledByExplicitTheme = false;
 
       const detection = await detectAppearance();
       const targetTheme = settings.darkOrLight?.[detection.mode] || detection.mode;
@@ -39,16 +30,25 @@ export default function (pi: ExtensionAPI) {
         return;
       }
 
-      let appliedTheme = targetTheme;
-      let result = ctx.ui.setTheme(targetTheme);
+      let appliedTheme: string | undefined;
+      let result: { success: boolean; error?: string } = { success: false };
 
-      if (!result.success && targetTheme !== detection.mode) {
-        appliedTheme = detection.mode;
-        result = ctx.ui.setTheme(detection.mode);
+      const targetThemeObject = ctx.ui.getTheme(targetTheme);
+      if (targetThemeObject) {
+        result = ctx.ui.setTheme(targetThemeObject);
+        if (result.success) {
+          appliedTheme = targetTheme;
+        }
       }
 
-      if (!result.success) {
-        appliedTheme = detection.mode;
+      if (!result.success && targetTheme !== detection.mode) {
+        const fallbackThemeObject = ctx.ui.getTheme(detection.mode);
+        if (fallbackThemeObject) {
+          result = ctx.ui.setTheme(fallbackThemeObject);
+          if (result.success) {
+            appliedTheme = detection.mode;
+          }
+        }
       }
 
       state.lastDetected = detection;

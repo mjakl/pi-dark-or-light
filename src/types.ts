@@ -11,12 +11,10 @@ export interface DarkOrLightConfig {
 }
 
 export interface LoadedSettings {
-  theme?: string;
   darkOrLight?: DarkOrLightConfig;
 }
 
 export interface ExtensionState {
-  disabledByExplicitTheme: boolean;
   lastDetected?: DetectionResult;
   lastAppliedTheme?: string;
 }

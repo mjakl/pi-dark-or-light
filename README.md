@@ -11,25 +11,15 @@ It is meant for people who want pi to follow the appearance of their system or t
 - Only runs in **UI sessions**; it does not do anything in headless/non-UI runs
 - Re-checks every **5 seconds**, so appearance changes can be picked up while pi is running
 - Lets you map detected `dark` / `light` modes to either pi's built-in themes or your own custom theme names
-- Stays out of the way if you explicitly set a top-level `theme`
+- Re-applies the detected theme even if pi persists a top-level `theme` setting internally
 
 In short: this extension decides **dark vs light**, and you can optionally decide **which actual theme name** should be used for each mode.
 
 ## When the extension is active
 
-This extension only manages the theme when **no explicit top-level `theme` is set**.
+This extension manages the theme whenever it is loaded in a UI session.
 
-If your settings contain this:
-
-```json
-{
-  "theme": "tokyo-night"
-}
-```
-
-then `pi-dark-or-light` does nothing on purpose.
-
-That is the main on/off switch.
+If pi or another workflow writes a top-level `theme` into `settings.json`, this extension still keeps applying the detected dark/light result on startup and during polling.
 
 ## Installation
 
@@ -50,8 +40,7 @@ Package name: `@mjakl/pi-dark-or-light`
 ## Quick start
 
 1. Install the extension.
-2. Remove any top-level `theme` from your pi settings.
-3. Optionally add a `dark-or-light` mapping.
+2. Optionally add a `dark-or-light` mapping.
 
 Minimal setup:
 
@@ -281,7 +270,6 @@ If none of the detectors above produce an answer, the extension falls back to:
 - Applies a theme on UI session start
 - Polls every 5 seconds for changes
 - Ignores detector failures and keeps going down the chain
-- Does nothing if you explicitly set top-level `theme`
 - Uses project settings over global settings
 - Deep-merges `dark-or-light` config between global and project settings when both use the same config key spelling
 
@@ -289,14 +277,10 @@ If none of the detectors above produce an answer, the extension falls back to:
 
 If you want pi to follow your environment automatically:
 
-1. Do not set top-level `theme`
-2. Configure `dark-or-light` if you want custom theme names
-3. Let the extension choose the current mode from OS/terminal signals
+1. Configure `dark-or-light` if you want custom theme names
+2. Let the extension choose the current mode from OS/terminal signals
 
-If you want a fixed theme instead:
-
-1. Set top-level `theme`
-2. The extension will stay inactive
+If you want a fixed theme instead, disable or remove this extension.
 
 ## License
 
