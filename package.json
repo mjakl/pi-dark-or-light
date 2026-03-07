@@ -1,0 +1,43 @@
+{
+  "name": "@mjakl/pi-dark-or-light",
+  "version": "1.0.0",
+  "description": "Auto-switch pi between light and dark themes using hierarchical detection",
+  "type": "module",
+  "main": "src/index.ts",
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE",
+    ".gitignore"
+  ],
+  "pi": {
+    "extensions": [
+      "./src/index.ts"
+    ]
+  },
+  "keywords": [
+    "pi",
+    "pi-package",
+    "theme",
+    "dark-mode",
+    "light-mode",
+    "extension"
+  ],
+  "author": "mjakl",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@types/node": "^24.3.1",
+    "typescript": "^5.9.2"
+  },
+  "peerDependencies": {
+    "@mariozechner/pi-coding-agent": ">=0.56.0"
+  },
+  "peerDependenciesMeta": {
+    "@mariozechner/pi-coding-agent": {
+      "optional": true
+    }
+  }
+}
