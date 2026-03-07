@@ -87,13 +87,13 @@ function detectColorFgBg(): DetectionResult | undefined {
   };
 }
 
-export async function detectAppearance(): Promise<DetectionResult> {
+export async function detectAppearance(defaultMode: AppearanceMode = "dark"): Promise<DetectionResult> {
   return (
     (await detectMacOs()) ??
     (await detectWindows()) ??
     (await detectTmux()) ??
     detectDarkModeEnv() ??
     detectColorFgBg() ??
-    { mode: "dark", source: "fallback:dark" }
+    { mode: defaultMode, source: `fallback:${defaultMode}` }
   );
 }

@@ -8,6 +8,7 @@ export interface DetectionResult {
 export interface DarkOrLightConfig {
   dark?: string;
   light?: string;
+  default?: AppearanceMode;
 }
 
 export interface LoadedSettings {

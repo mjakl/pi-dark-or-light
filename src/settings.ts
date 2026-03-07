@@ -44,8 +44,9 @@ function normalizeDarkOrLightConfig(value: unknown): DarkOrLightConfig | undefin
 
   const dark = typeof value.dark === "string" && value.dark.trim() ? value.dark.trim() : undefined;
   const light = typeof value.light === "string" && value.light.trim() ? value.light.trim() : undefined;
+  const defaultMode = value.default === "dark" || value.default === "light" ? value.default : undefined;
 
-  return { dark, light };
+  return { dark, light, default: defaultMode };
 }
 
 export function loadSettings(cwd: string): LoadedSettings {

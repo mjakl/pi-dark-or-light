@@ -19,7 +19,7 @@ export default function (pi: ExtensionAPI) {
     try {
       const settings = loadSettings(ctx.cwd);
 
-      const detection = await detectAppearance();
+      const detection = await detectAppearance(settings.darkOrLight?.default);
       const targetTheme = settings.darkOrLight?.[detection.mode] || detection.mode;
 
       if (

@@ -92,12 +92,17 @@ For the extension-specific config, use either:
 {
   "dark-or-light": {
     "dark": "theme-name-for-dark-mode",
-    "light": "theme-name-for-light-mode"
+    "light": "theme-name-for-light-mode",
+    "default": "dark"
   }
 }
 ```
 
-Both keys are optional.
+All keys are optional.
+
+- `dark`: theme name to use when detection resolves to dark mode
+- `light`: theme name to use when detection resolves to light mode
+- `default`: fallback mode to use when no detector returns an answer; allowed values are `dark` and `light`
 
 For example, this is valid too:
 
@@ -113,6 +118,19 @@ In that case:
 
 - detected `dark` -> `tokyo-night`
 - detected `light` -> built-in `light`
+
+You can also change the final fallback mode. For example:
+
+```json
+{
+  "dark-or-light": {
+    "default": "light",
+    "light": "github-light"
+  }
+}
+```
+
+In that case, if no detector succeeds, the extension chooses `light`, which then maps to `github-light`.
 
 ### Merge behavior
 
@@ -163,7 +181,7 @@ Overall order:
 3. tmux client theme
 4. `DARK_MODE` environment variable
 5. `COLORFGBG` heuristic
-6. Fallback to `dark`
+6. Fallback to configured `default` mode (default: `dark`)
 
 Detectors that do not apply on the current platform are skipped.
 
@@ -186,7 +204,7 @@ If that does not return a usable answer, it falls through to the shared terminal
 2. tmux `#{client_theme}`
 3. `DARK_MODE`
 4. `COLORFGBG`
-5. Fallback `dark`
+5. Fallback to configured `default` mode (default: `dark`)
 
 ### Windows
 
@@ -205,7 +223,7 @@ If that fails, it falls through to the shared terminal-based detectors below.
 2. tmux `#{client_theme}`
 3. `DARK_MODE`
 4. `COLORFGBG`
-5. Fallback `dark`
+5. Fallback to configured `default` mode (default: `dark`)
 
 ### Linux and other Unix-like systems
 
@@ -218,7 +236,7 @@ That is intentional: Linux appearance settings vary a lot across GNOME, KDE, swa
 1. tmux `#{client_theme}`
 2. `DARK_MODE`
 3. `COLORFGBG`
-4. Fallback `dark`
+4. Fallback to configured `default` mode (default: `dark`)
 
 ## Shared detectors
 
@@ -267,9 +285,16 @@ If your terminal emits a more unusual multi-part `COLORFGBG` value, this detecto
 
 ### Final fallback
 
-If none of the detectors above produce an answer, the extension falls back to:
+If none of the detectors above produce an answer, the extension falls back to the configured `dark-or-light.default` mode.
+
+Default if unset:
 
 - `dark`
+
+Allowed values for `dark-or-light.default`:
+
+- `dark`
+- `light`
 
 ## Behavior summary
 
