@@ -1,56 +1,59 @@
 # pi-dark-or-light
 
-A focused [pi](https://github.com/badlogic/pi-mono) extension that chooses a light or dark theme using a detector chain instead of pi's built-in `COLORFGBG` fallback alone.
+`pi-dark-or-light` is a [pi](https://github.com/badlogic/pi-mono) extension that automatically chooses a dark or light theme for pi.
 
-## Why this exists
+It is meant for people who want pi to follow the appearance of their system or terminal without hard-coding a single `theme` value in `settings.json`.
 
-pi currently defaults to `dark` unless `COLORFGBG` is set. That works in some terminals, but it misses better signals available on modern systems.
+## What it does
 
-This extension adds a higher-level detector chain:
+- Detects whether your environment is currently **dark** or **light**
+- Applies the matching pi theme when a UI session starts
+- Only runs in **UI sessions**; it does not do anything in headless/non-UI runs
+- Re-checks every **5 seconds**, so appearance changes can be picked up while pi is running
+- Lets you map detected `dark` / `light` modes to either pi's built-in themes or your own custom theme names
+- Stays out of the way if you explicitly set a top-level `theme`
 
-1. **If `theme` is explicitly set in `settings.json`, do nothing**
-2. **macOS native detection** via `osascript`
-3. **Windows native detection** via PowerShell registry query
-4. **tmux native detection** via `#{client_theme}`
-5. **`DARK_MODE` env var** (`0`/`1`, also accepts `false`/`true`)
-6. **`COLORFGBG` heuristic** like pi uses today
-7. Fallback to `dark`
+In short: this extension decides **dark vs light**, and you can optionally decide **which actual theme name** should be used for each mode.
 
-If you want custom themes instead of pi's built-in `dark` / `light`, you can map them in `settings.json`.
+## When the extension is active
 
-## Install
+This extension only manages the theme when **no explicit top-level `theme` is set**.
 
-### Local path
-
-```bash
-pi install ~/Projects/pi-dark-or-light
-```
-
-### Development / one-off testing
-
-```bash
-pi -e ~/Projects/pi-dark-or-light/src/index.ts
-```
-
-## Configuration
-
-### 1. Let the extension manage dark vs light
-
-Do **not** set a top-level `theme` in `settings.json`.
-
-If you do this:
+If your settings contain this:
 
 ```json
 {
-  "theme": "my-theme"
+  "theme": "tokyo-night"
 }
 ```
 
-then the extension stays inactive on purpose.
+then `pi-dark-or-light` does nothing on purpose.
 
-### 2. Optional dark/light theme mapping
+That is the main on/off switch.
 
-Add this to `~/.pi/agent/settings.json` or `.pi/settings.json`:
+## Installation
+
+If you are installing from a local checkout:
+
+```bash
+pi install /path/to/pi-dark-or-light
+```
+
+For development or one-off testing:
+
+```bash
+pi -e /path/to/pi-dark-or-light/src/index.ts
+```
+
+Package name: `@mjakl/pi-dark-or-light`
+
+## Quick start
+
+1. Install the extension.
+2. Remove any top-level `theme` from your pi settings.
+3. Optionally add a `dark-or-light` mapping.
+
+Minimal setup:
 
 ```json
 {
@@ -72,38 +75,228 @@ Example with custom themes:
 }
 ```
 
-If the block is missing, the extension uses pi's built-in `dark` and `light` themes.
+If you do not configure a mapping, the extension uses pi's built-in `dark` and `light` themes.
 
-If a mapped theme cannot be loaded, the extension falls back to the corresponding built-in theme.
+## Configuration
 
-## Behavior
+The extension reads settings from the same places pi normally uses:
 
-- The extension evaluates the detector chain on startup.
-- It re-checks every 5 seconds, so theme changes in macOS, tmux, or config are picked up automatically.
-- Project settings override global settings, following pi's normal settings behavior.
-- The `dark-or-light` block is deep-merged between global and project settings.
+- Global: `~/.pi/agent/settings.json`
+- Project: `.pi/settings.json`
 
-## Notes
+Project settings override global settings.
 
-### Why Windows is included
+For the extension-specific config, use either:
 
-You asked whether Windows should get a native detector too. I added one because it is a strong signal and fits the same idea as the macOS detector:
+- `dark-or-light` (recommended)
+- `darkOrLight` (also accepted)
 
-- `AppsUseLightTheme = 0` -> dark
-- `AppsUseLightTheme = 1` -> light
+### Supported config
 
-### Why Linux desktop detection is not included yet
+```json
+{
+  "dark-or-light": {
+    "dark": "theme-name-for-dark-mode",
+    "light": "theme-name-for-light-mode"
+  }
+}
+```
 
-Linux desktop appearance detection is much less uniform across GNOME, KDE, sway, Hyprland, remote shells, containers, and headless sessions. tmux + env var + `COLORFGBG` already cover many terminal-first Linux setups without baking in desktop-specific assumptions.
+Both keys are optional.
 
-## Project structure
+For example, this is valid too:
+
+```json
+{
+  "dark-or-light": {
+    "dark": "tokyo-night"
+  }
+}
+```
+
+In that case:
+
+- detected `dark` -> `tokyo-night`
+- detected `light` -> built-in `light`
+
+### Merge behavior
+
+Global and project `dark-or-light` settings are deep-merged.
+
+Use the **same key spelling** in both files if you rely on merging. In other words, do not mix `dark-or-light` in one file with `darkOrLight` in the other.
+
+Example:
+
+Global settings:
+
+```json
+{
+  "dark-or-light": {
+    "dark": "tokyo-night",
+    "light": "github-light"
+  }
+}
+```
+
+Project settings:
+
+```json
+{
+  "dark-or-light": {
+    "dark": "gruvbox-dark"
+  }
+}
+```
+
+Result for that project:
+
+- `dark` -> `gruvbox-dark`
+- `light` -> `github-light`
+
+### If a mapped theme cannot be loaded
+
+If you map `dark` or `light` to a custom theme name and pi cannot apply it, the extension falls back to the built-in `dark` or `light` theme for that detected mode.
+
+## Detection order and heuristics
+
+The extension uses a fixed detector chain. The first detector that returns a clear answer wins.
+
+Overall order:
+
+1. macOS native appearance
+2. Windows native appearance
+3. tmux client theme
+4. `DARK_MODE` environment variable
+5. `COLORFGBG` heuristic
+6. Fallback to `dark`
+
+Detectors that do not apply on the current platform are skipped.
+
+## How it decides on each operating system
+
+### macOS
+
+On macOS, the extension first asks the OS directly:
+
+- Runs `osascript`
+- Queries System Events for the current **dark mode** setting
+- `true` -> `dark`
+- `false` -> `light`
+
+If that does not return a usable answer, it falls through to the shared terminal-based detectors below.
+
+**macOS order:**
+
+1. Native macOS appearance via `osascript`
+2. tmux `#{client_theme}`
+3. `DARK_MODE`
+4. `COLORFGBG`
+5. Fallback `dark`
+
+### Windows
+
+On Windows, the extension first checks the user theme setting in the registry:
+
+- Reads `HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize`
+- Uses `AppsUseLightTheme`
+- `0` -> `dark`
+- `1` -> `light`
+
+If that fails, it falls through to the shared terminal-based detectors below.
+
+**Windows order:**
+
+1. Native Windows appearance via `AppsUseLightTheme`
+2. tmux `#{client_theme}`
+3. `DARK_MODE`
+4. `COLORFGBG`
+5. Fallback `dark`
+
+### Linux and other Unix-like systems
+
+There is currently **no desktop-environment-specific Linux detector** in this extension.
+
+That is intentional: Linux appearance settings vary a lot across GNOME, KDE, sway, Hyprland, remote shells, containers, and headless sessions. Instead of guessing, the extension uses terminal-oriented signals that are more portable.
+
+**Linux / other Unix order:**
+
+1. tmux `#{client_theme}`
+2. `DARK_MODE`
+3. `COLORFGBG`
+4. Fallback `dark`
+
+## Shared detectors
+
+### tmux
+
+If pi is running inside tmux, the extension tries:
 
 ```text
-src/index.ts       Extension entry point and polling loop
-src/detectors.ts   Dark/light detector chain
-src/settings.ts    settings.json loading and config parsing
-src/types.ts       Shared types
+tmux display-message -p #{client_theme}
 ```
+
+Accepted values are normalized case-insensitively:
+
+- `dark`
+- `light`
+- `1` / `true` -> `dark`
+- `0` / `false` -> `light`
+
+This detector is only attempted when the environment suggests pi is running in tmux (`TMUX` is set or `TERM_PROGRAM=tmux`).
+
+### `DARK_MODE`
+
+If the `DARK_MODE` environment variable is set, the extension accepts these values:
+
+- `dark`, `1`, `true` -> `dark`
+- `light`, `0`, `false` -> `light`
+
+This is useful when you want to force the result from a shell profile, wrapper script, launcher, or platform-specific automation.
+
+### `COLORFGBG`
+
+If no stronger detector succeeds, the extension uses `COLORFGBG`, similar to pi's built-in heuristic.
+
+It parses the **second** `;`-separated field of `COLORFGBG`. In the common two-part form, that field is the background color index.
+
+- parses the second `;`-separated field
+- if that color index is `< 8`, it chooses `dark`
+- otherwise it chooses `light`
+
+Examples:
+
+- `COLORFGBG=15;0` -> second field `0` -> `dark`
+- `COLORFGBG=0;15` -> second field `15` -> `light`
+
+If your terminal emits a more unusual multi-part `COLORFGBG` value, this detector may not apply and the extension will continue down the chain.
+
+### Final fallback
+
+If none of the detectors above produce an answer, the extension falls back to:
+
+- `dark`
+
+## Behavior summary
+
+- Applies a theme on UI session start
+- Polls every 5 seconds for changes
+- Ignores detector failures and keeps going down the chain
+- Does nothing if you explicitly set top-level `theme`
+- Uses project settings over global settings
+- Deep-merges `dark-or-light` config between global and project settings when both use the same config key spelling
+
+## Recommended setup
+
+If you want pi to follow your environment automatically:
+
+1. Do not set top-level `theme`
+2. Configure `dark-or-light` if you want custom theme names
+3. Let the extension choose the current mode from OS/terminal signals
+
+If you want a fixed theme instead:
+
+1. Set top-level `theme`
+2. The extension will stay inactive
 
 ## License
 
