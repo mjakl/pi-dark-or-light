@@ -11,6 +11,11 @@ export default function (pi: ExtensionAPI) {
   let isChecking = false;
   const state: ExtensionState = {};
 
+  function applyTheme(ctx: ExtensionContext, themeName: string): boolean {
+    const theme = ctx.ui.getTheme(themeName);
+    return theme ? ctx.ui.setTheme(theme).success : false;
+  }
+
   async function evaluateAndApply(ctx: ExtensionContext): Promise<void> {
     if (!ctx.hasUI || isChecking) return;
 
@@ -31,28 +36,15 @@ export default function (pi: ExtensionAPI) {
       }
 
       let appliedTheme: string | undefined;
-      let result: { success: boolean; error?: string } = { success: false };
 
-      const targetThemeObject = ctx.ui.getTheme(targetTheme);
-      if (targetThemeObject) {
-        result = ctx.ui.setTheme(targetThemeObject);
-        if (result.success) {
-          appliedTheme = targetTheme;
-        }
-      }
-
-      if (!result.success && targetTheme !== detection.mode) {
-        const fallbackThemeObject = ctx.ui.getTheme(detection.mode);
-        if (fallbackThemeObject) {
-          result = ctx.ui.setTheme(fallbackThemeObject);
-          if (result.success) {
-            appliedTheme = detection.mode;
-          }
-        }
+      if (applyTheme(ctx, targetTheme)) {
+        appliedTheme = targetTheme;
+      } else if (targetTheme !== detection.mode && applyTheme(ctx, detection.mode)) {
+        appliedTheme = detection.mode;
       }
 
       state.lastDetected = detection;
-      state.lastAppliedTheme = result.success ? appliedTheme : undefined;
+      state.lastAppliedTheme = appliedTheme;
     } finally {
       isChecking = false;
     }

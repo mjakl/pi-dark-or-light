@@ -6,8 +6,11 @@ export interface DetectionResult {
 }
 
 export interface DarkOrLightConfig {
+  /** Theme name to apply when dark mode is selected. */
   dark?: string;
+  /** Theme name to apply when light mode is selected. */
   light?: string;
+  /** Fallback mode to use when no detector returns a result. */
   default?: AppearanceMode;
 }
 

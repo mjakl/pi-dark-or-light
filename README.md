@@ -136,7 +136,7 @@ In that case, if no detector succeeds, the extension chooses `light`, which then
 
 ### Merge behavior
 
-Global and project `dark-or-light` settings are deep-merged.
+Global and project `dark-or-light` settings are merged field-by-field, with project settings overriding global ones.
 
 Use the **same key spelling** in both files if you rely on merging. In other words, do not mix `dark-or-light` in one file with `darkOrLight` in the other.
 
@@ -304,7 +304,7 @@ Allowed values for `dark-or-light.default`:
 - Polls every 5 seconds for changes
 - Ignores detector failures and keeps going down the chain
 - Uses project settings over global settings
-- Deep-merges `dark-or-light` config between global and project settings when both use the same config key spelling
+- Merges `dark-or-light` config between global and project settings when both use the same config key spelling
 
 ## Recommended setup
 
