@@ -1,6 +1,6 @@
 # pi-dark-or-light
 
-`pi-dark-or-light` is a [pi](https://github.com/badlogic/pi-mono) extension that automatically chooses a dark or light theme for pi.
+`pi-dark-or-light` is a [pi](https://github.com/earendil-works/pi-mono) extension that automatically chooses a dark or light theme for pi.
 
 It is meant for people who want pi to follow the appearance of their system or terminal without hard-coding a single `theme` value in `settings.json`.
 
@@ -78,7 +78,7 @@ Example with custom themes:
 
 If you do not configure a mapping, the extension uses pi's built-in `dark` and `light` themes.
 
-For details on pi themes themselves, including built-in and custom theme setup, see pi's own [themes documentation](https://github.com/badlogic/pi-mono/blob/main/packages/coding-agent/docs/themes.md).
+For details on pi themes themselves, including built-in and custom theme setup, see pi's own [themes documentation](https://github.com/earendil-works/pi-mono/blob/main/packages/coding-agent/docs/themes.md).
 
 ## Configuration
 
@@ -325,7 +325,7 @@ If you want a fixed theme instead, disable or remove this extension.
 
 This extension was influenced by pi's own macOS theme example:
 
-- [`mac-system-theme.ts`](https://github.com/badlogic/pi-mono/blob/main/packages/coding-agent/examples/extensions/mac-system-theme.ts)
+- [`mac-system-theme.ts`](https://github.com/earendil-works/pi-mono/blob/main/packages/coding-agent/examples/extensions/mac-system-theme.ts)
 
 ## License
 
