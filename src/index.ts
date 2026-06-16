@@ -2,9 +2,15 @@ import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-a
 
 import { detectAppearance } from "./detectors.js";
 import { loadSettings } from "./settings.js";
+import {
+  extractTerminalDefaultColorResponses,
+  TERMINAL_DEFAULT_COLOR_QUERY_SEQUENCE,
+  type RgbColor,
+} from "./terminal-colors.js";
 import type { ExtensionState } from "./types.js";
 
 const POLL_INTERVAL_MS = 5000;
+const TERMINAL_COLOR_QUERY_TIMEOUT_MS = 500;
 
 export default function (pi: ExtensionAPI) {
   let intervalId: ReturnType<typeof setInterval> | null = null;
@@ -16,6 +22,56 @@ export default function (pi: ExtensionAPI) {
     return theme ? ctx.ui.setTheme(theme).success : false;
   }
 
+  function queryTerminalBackgroundColor(ctx: ExtensionContext): Promise<RgbColor | undefined> {
+    if (!ctx.hasUI || !process.stdout.isTTY) return Promise.resolve(undefined);
+
+    return new Promise((resolve) => {
+      let settled = false;
+      let pending = "";
+      let timeoutId: ReturnType<typeof setTimeout>;
+      let unsubscribe: (() => void) | undefined;
+
+      const finish = (color?: RgbColor) => {
+        if (settled) return;
+
+        settled = true;
+        clearTimeout(timeoutId);
+        unsubscribe?.();
+        resolve(color);
+      };
+
+      unsubscribe = ctx.ui.onTerminalInput((data) => {
+        const extracted = extractTerminalDefaultColorResponses(pending + data);
+        pending = extracted.pending;
+
+        let background: RgbColor | undefined;
+        for (const response of extracted.responses) {
+          if (response.kind === "background") background = response.color;
+        }
+
+        if (background) finish(background);
+
+        if (extracted.text.length === 0 && (pending || extracted.responses.length > 0)) {
+          return { consume: true };
+        }
+
+        if (pending || extracted.responses.length > 0 || extracted.text !== data) {
+          return { data: extracted.text };
+        }
+
+        return undefined;
+      });
+
+      timeoutId = setTimeout(() => finish(), TERMINAL_COLOR_QUERY_TIMEOUT_MS);
+
+      try {
+        process.stdout.write(TERMINAL_DEFAULT_COLOR_QUERY_SEQUENCE);
+      } catch {
+        finish();
+      }
+    });
+  }
+
   async function evaluateAndApply(ctx: ExtensionContext): Promise<void> {
     if (!ctx.hasUI || isChecking) return;
 
@@ -24,7 +80,9 @@ export default function (pi: ExtensionAPI) {
     try {
       const settings = loadSettings(ctx.cwd);
 
-      const detection = await detectAppearance(settings.darkOrLight?.default);
+      const detection = await detectAppearance(settings.darkOrLight?.default, {
+        queryTerminalBackgroundColor: () => queryTerminalBackgroundColor(ctx),
+      });
       const targetTheme = settings.darkOrLight?.[detection.mode] || detection.mode;
 
       if (

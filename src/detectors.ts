@@ -1,9 +1,17 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 
+import {
+  appearanceModeFromBackgroundColor,
+  type RgbColor,
+} from "./terminal-colors.js";
 import type { AppearanceMode, DetectionResult } from "./types.js";
 
 const execFileAsync = promisify(execFile);
+
+export interface DetectAppearanceOptions {
+  queryTerminalBackgroundColor?: () => Promise<RgbColor | undefined>;
+}
 
 function parseMode(value: string | undefined): AppearanceMode | undefined {
   const normalized = value?.trim().toLowerCase();
@@ -71,6 +79,26 @@ function detectDarkModeEnv(): DetectionResult | undefined {
   return mode ? { mode, source: "env:DARK_MODE" } : undefined;
 }
 
+async function detectTerminalBackgroundColor(
+  queryTerminalBackgroundColor: DetectAppearanceOptions["queryTerminalBackgroundColor"],
+): Promise<DetectionResult | undefined> {
+  if (!queryTerminalBackgroundColor) return undefined;
+
+  try {
+    const color = await queryTerminalBackgroundColor();
+    if (!color) return undefined;
+
+    return {
+      mode: appearanceModeFromBackgroundColor(color),
+      source: "terminal:OSC11",
+    };
+  } catch {
+    // Ignore detector failure and continue down the chain.
+  }
+
+  return undefined;
+}
+
 function detectColorFgBg(): DetectionResult | undefined {
   const colorfgbg = process.env.COLORFGBG || "";
   if (!colorfgbg) return undefined;
@@ -87,12 +115,16 @@ function detectColorFgBg(): DetectionResult | undefined {
   };
 }
 
-export async function detectAppearance(defaultMode: AppearanceMode = "dark"): Promise<DetectionResult> {
+export async function detectAppearance(
+  defaultMode: AppearanceMode = "dark",
+  options: DetectAppearanceOptions = {},
+): Promise<DetectionResult> {
   return (
     (await detectMacOs()) ??
     (await detectWindows()) ??
     (await detectTmux()) ??
     detectDarkModeEnv() ??
+    (await detectTerminalBackgroundColor(options.queryTerminalBackgroundColor)) ??
     detectColorFgBg() ??
     { mode: defaultMode, source: `fallback:${defaultMode}` }
   );

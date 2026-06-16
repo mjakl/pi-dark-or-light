@@ -10,6 +10,7 @@ It is meant for people who want pi to follow the appearance of their system or t
 - Applies the matching pi theme when a UI session starts
 - Only runs in **UI sessions**; it does not do anything in headless/non-UI runs
 - Re-checks every **5 seconds**, so appearance changes can be picked up while pi is running
+- Can query xterm-compatible terminal background colors (`OSC 11`), which helps in terminal multiplexers such as Herdr when `COLORFGBG` is absent
 - Lets you map detected `dark` / `light` modes to either pi's built-in themes or your own custom theme names
 - Re-applies the detected theme even if pi persists a top-level `theme` setting internally
 
@@ -188,8 +189,9 @@ Overall order:
 2. Windows native appearance
 3. tmux client theme
 4. `DARK_MODE` environment variable
-5. `COLORFGBG` heuristic
-6. Fallback to configured `default` mode (default: `dark`)
+5. terminal default background query (`OSC 11`)
+6. `COLORFGBG` heuristic
+7. Fallback to configured `default` mode (default: `dark`)
 
 Detectors that do not apply on the current platform are skipped.
 
@@ -211,8 +213,9 @@ If that does not return a usable answer, it falls through to the shared terminal
 1. Native macOS appearance via `osascript`
 2. tmux `#{client_theme}`
 3. `DARK_MODE`
-4. `COLORFGBG`
-5. Fallback to configured `default` mode (default: `dark`)
+4. terminal default background query (`OSC 11`)
+5. `COLORFGBG`
+6. Fallback to configured `default` mode (default: `dark`)
 
 ### Windows
 
@@ -230,8 +233,9 @@ If that fails, it falls through to the shared terminal-based detectors below.
 1. Native Windows appearance via `AppsUseLightTheme`
 2. tmux `#{client_theme}`
 3. `DARK_MODE`
-4. `COLORFGBG`
-5. Fallback to configured `default` mode (default: `dark`)
+4. terminal default background query (`OSC 11`)
+5. `COLORFGBG`
+6. Fallback to configured `default` mode (default: `dark`)
 
 ### Linux and other Unix-like systems
 
@@ -243,8 +247,9 @@ That is intentional: Linux appearance settings vary a lot across GNOME, KDE, swa
 
 1. tmux `#{client_theme}`
 2. `DARK_MODE`
-3. `COLORFGBG`
-4. Fallback to configured `default` mode (default: `dark`)
+3. terminal default background query (`OSC 11`)
+4. `COLORFGBG`
+5. Fallback to configured `default` mode (default: `dark`)
 
 ## Shared detectors
 
@@ -273,6 +278,28 @@ If the `DARK_MODE` environment variable is set, the extension accepts these valu
 - `light`, `0`, `false` -> `light`
 
 This is useful when you want to force the result from a shell profile, wrapper script, launcher, or platform-specific automation.
+
+### Terminal default background (`OSC 11`)
+
+If no explicit environment override is set, the extension asks the current terminal for its default background color:
+
+```text
+ESC ] 11 ; ? ESC \\
+```
+
+Terminals that support this xterm-compatible query answer with an RGB color such as:
+
+```text
+ESC ] 11 ; rgb:fafa/fafa/fafa ESC \\
+```
+
+The extension classifies bright backgrounds as `light` and dark backgrounds as `dark`.
+
+This detector is useful in terminal multiplexers that do not set `COLORFGBG`. Herdr, for example, answers this query from its host terminal background cache, so pi panes can detect light/dark mode even when the pane environment only exposes generic values like `TERM=xterm-256color`.
+
+If the terminal or multiplexer does not answer quickly, the detector times out and the chain continues.
+
+**Note for Herdr:** Herdr 0.7.0 captures the host terminal background when the client attaches. If you change your terminal theme while keeping the same Herdr client attached, Herdr may keep answering with the old color until you detach and reattach.
 
 ### `COLORFGBG`
 
