@@ -109,7 +109,8 @@ export default function (pi: ExtensionAPI) {
   }
 
   pi.on("session_start", async (_event, ctx) => {
-    if (!ctx.hasUI) return;
+    const mode = (ctx as ExtensionContext & { mode?: string }).mode;
+    if (mode ? mode !== "tui" : !ctx.hasUI) return;
 
     await evaluateAndApply(ctx);
 
