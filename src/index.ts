@@ -109,7 +109,8 @@ export default function (pi: ExtensionAPI) {
   }
 
   pi.on("session_start", async (_event, ctx) => {
-    const mode = (ctx as ExtensionContext & { mode?: string }).mode;
+    // Hosts before Pi 0.78.1 expose hasUI but not mode.
+    const mode = "mode" in ctx ? ctx.mode : undefined;
     if (mode ? mode !== "tui" : !ctx.hasUI) return;
 
     await evaluateAndApply(ctx);
