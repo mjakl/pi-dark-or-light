@@ -23,7 +23,7 @@ export default function (pi: ExtensionAPI) {
   }
 
   function queryTerminalBackgroundColor(ctx: ExtensionContext): Promise<RgbColor | undefined> {
-    if (!ctx.hasUI || !process.stdout.isTTY) return Promise.resolve(undefined);
+    if (!process.stdout.isTTY) return Promise.resolve(undefined);
 
     return new Promise((resolve) => {
       let settled = false;
@@ -73,7 +73,7 @@ export default function (pi: ExtensionAPI) {
   }
 
   async function evaluateAndApply(ctx: ExtensionContext): Promise<void> {
-    if (!ctx.hasUI || isChecking) return;
+    if (isChecking) return;
 
     isChecking = true;
 
@@ -109,9 +109,7 @@ export default function (pi: ExtensionAPI) {
   }
 
   pi.on("session_start", async (_event, ctx) => {
-    // Hosts before Pi 0.78.1 expose hasUI but not mode.
-    const mode = "mode" in ctx ? ctx.mode : undefined;
-    if (mode ? mode !== "tui" : !ctx.hasUI) return;
+    if (ctx.mode !== "tui") return;
 
     await evaluateAndApply(ctx);
 

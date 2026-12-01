@@ -1,12 +1,13 @@
 {
   "name": "@mjakl/pi-dark-or-light",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "description": "Auto-switch pi between light and dark themes using hierarchical detection",
   "type": "module",
   "main": "src/index.ts",
   "files": [
     "src",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE"
   ],
   "pi": {
@@ -36,10 +37,11 @@
     "access": "public"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node test/packed.mjs"
   },
   "devDependencies": {
-    "@earendil-works/pi-coding-agent": "^1.7.0",
+    "@earendil-works/pi-coding-agent": "1.7.0",
     "@types/node": "^24.3.1",
     "typescript": "^6.0.3"
   },

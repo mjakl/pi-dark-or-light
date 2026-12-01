@@ -16,14 +16,22 @@ In short: the extension decides **dark vs light**, and you optionally decide **w
 
 - **Dark/light detection** — resolves the current appearance from OS, tmux, environment, terminal, or fallback signals.
 - **Theme mapping** — map detected `dark` and `light` modes to built-in or custom Pi theme names.
-- **UI-only behavior** — runs only in interactive UI sessions; headless/non-UI runs are left alone.
+- **TUI-only behavior** — sets themes and polls only in Pi’s terminal UI, not in RPC, JSON, or print mode.
 - **Live polling** — re-checks every 5 seconds so appearance changes can be picked up while Pi is running.
 - **Terminal background query** — supports xterm-compatible `OSC 11`, useful in multiplexers such as Herdr when `COLORFGBG` is absent.
 - **Project override support** — reads global and project Pi settings.
 
 ### Install
 
-Install from npm:
+**Extension 3.0.0 requires Pi 1.0.0 or later.** The npm peer is a wildcard because Pi supplies the package at runtime; npm accepting an installation does not mean the Pi version is supported.
+
+If you use a Pi 0.x host that this extension previously supported, pin [2.0.0](https://www.npmjs.com/package/@mjakl/pi-dark-or-light/v/2.0.0), the last release before the Pi 1.0.0 requirement:
+
+```bash
+pi install npm:@mjakl/pi-dark-or-light@2.0.0
+```
+
+Install from npm on supported hosts:
 
 ```bash
 pi install npm:@mjakl/pi-dark-or-light
@@ -152,7 +160,7 @@ These sections document config merging, detector order, and local development de
 
 ### When the extension is active
 
-The extension manages the theme whenever it is loaded in a UI session.
+The extension manages the theme only in a TUI session. In RPC, JSON, and print mode it neither changes the theme nor starts polling.
 
 If Pi or another workflow writes a top-level `theme` into `settings.json`, this extension still applies the detected dark/light result on startup and during polling.
 
@@ -330,14 +338,24 @@ Allowed values: `dark`, `light`.
 
 ### Local development
 
-Install dependencies and run the type check:
+Use the lockfile to install development dependencies. The package tests use Linux and `tar`. They load an npm tarball of this extension through Pi’s SDK in an isolated home, with no model or provider calls.
 
 ```bash
-npm install
+npm ci
 npm run typecheck
+npm test                        # locked development host
 ```
 
-One-off local testing:
+Also run the package tests on the minimum supported host, exactly Pi 1.0.0:
+
+```bash
+host=$(mktemp -d)
+npm install --prefix "$host" --package-lock-only --save-exact @earendil-works/pi-coding-agent@1.0.0
+npm ci --prefix "$host"
+npm test -- "$host"
+```
+
+For a manual check in the terminal UI:
 
 ```bash
 pi -e /path/to/pi-dark-or-light/src/index.ts
